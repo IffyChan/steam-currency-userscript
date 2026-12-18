@@ -1,0 +1,12 @@
+[plugin]
+id = "steam-currency-converter"
+name = "Steam Currency Converter"
+description = "Convert Steam store and community prices between two currencies."
+version = "1.0.0"
+
+[backend]
+entry = "backend/main.lua"
+sources = ["backend/**/*.lua"]
+
+[webkit]
+entry = "webkit/steam-currency-converter.user.js"
