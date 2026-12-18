@@ -51,6 +51,14 @@ test('rewritePriceText leaves native RUB alone when converting from UAH', () => 
   assert.equal(rewritePriceText('1 193,74 руб.', 'UAH', 'RUB', rates, 0, ''), null);
 });
 
+test('rewritePriceText skips Augmented Steam rows with both UAH and RUB', () => {
+  const rates = { USD: 1, UAH: 40, RUB: 80 };
+  assert.equal(
+    rewritePriceText('849,00₴  1564,10 руб.', 'UAH', 'RUB', rates, 0, ''),
+    null
+  );
+});
+
 test('pairRate is 2 RUB per UAH on 40/80 USD rates', () => {
   const rates = { USD: 1, UAH: 40, RUB: 80 };
   assert.equal(pairRate('UAH', 'RUB', rates, ''), 2);

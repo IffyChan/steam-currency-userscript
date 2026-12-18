@@ -2,7 +2,7 @@
 // @name         Steam Currency Converter
 // @name:ru      Конвертер валют Steam
 // @namespace    https://github.com/IffyChan/steam-currency-userscript
-// @version      1.3.0
+// @version      1.3.1
 // @description  Convert Steam store and community prices between two currencies (default UAH → RUB). Open Settings from the userscript menu (Tampermonkey, Violentmonkey, ScriptCat).
 // @description:ru Переводит цены в магазине и сообществе Steam между двумя валютами (по умолчанию ₴ → руб.). Настройки — в меню скрипта (Tampermonkey, Violentmonkey, ScriptCat).
 // @author       IffyChan
@@ -106,8 +106,14 @@ converter:
     '.es_each_box',
     '.es_each_price',
     '.es_qsell_ctn',
+    '.es-regprice',
+    '.es-flag',
+    '.es-converted',
+    '.es_converted',
+    '[class*="es-flag--"]',
     '[id^="as-"]',
     '[id^="as_"]',
+    '[id^="es_regional"]',
   ].join(',');
 
   const SKIP_TAGS = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, NOSCRIPT: 1, CODE: 1 };
@@ -249,6 +255,8 @@ converter:
   function rewritePriceText(text, from, to, rates, tax, manualRate) {
     if (from === to) return null;
     if (hasCurrency(text, to) && !hasCurrency(text, from)) return null;
+    // Augmented Steam: "849,00₴ … 1564,10 руб." — do not rewrite.
+    if (hasCurrency(text, to) && hasCurrency(text, from)) return null;
     const re = priceRegex(from);
     if (!re || !re.test(text)) return null;
     const global = new RegExp(re.source, 'gi');
@@ -272,7 +280,37 @@ converter:
   }
 
   function isThirdPartyElement(el) {
-    return !!(el && el.closest && el.closest(THIRD_PARTY));
+    if (!el || !el.closest) return false;
+    if (el.closest(THIRD_PARTY)) return true;
+    if (el.classList) {
+      if (
+        el.classList.contains('es-regprice') ||
+        el.classList.contains('es-flag') ||
+        el.classList.contains('es-converted') ||
+        el.classList.contains('es_converted')
+      ) {
+        return true;
+      }
+      for (const cls of el.classList) {
+        if (cls.startsWith('es-flag--')) return true;
+      }
+    }
+    return false;
+  }
+
+  function isStoreAlreadyInTargetCurrency() {
+    const nodes = root.document.querySelectorAll(
+      '.game_purchase_price, .discount_final_price, .discount_original_price, .match_subtitle, [class*="StoreSalePrice"]'
+    );
+    let sawFrom = false;
+    let sawTargetOnly = false;
+    const limit = Math.min(nodes.length, 16);
+    for (let i = 0; i < limit; i++) {
+      const text = nodes[i].textContent || '';
+      if (hasCurrency(text, settings.from)) sawFrom = true;
+      if (hasCurrency(text, settings.to) && !hasCurrency(text, settings.from)) sawTargetOnly = true;
+    }
+    return sawTargetOnly && !sawFrom;
   }
 
   function httpGetJson(url) {
@@ -349,6 +387,7 @@ converter:
 
   let settings = loadSettings();
   let rates = loadCachedRates();
+  let storeUsesTargetCurrency = false;
   const originals = new WeakMap();
   const written = new WeakMap();
 
@@ -359,6 +398,7 @@ converter:
   }
 
   function convertNode(textNode) {
+    if (storeUsesTargetCurrency) return;
     if (!textNode || textNode.nodeType !== 3) return;
     const parent = textNode.parentElement;
     if (!parent || SKIP_TAGS[parent.tagName] || isThirdPartyElement(parent)) return;
@@ -484,6 +524,8 @@ converter:
   function boot() {
     if (skipUrl()) return;
     registerMenu();
+    storeUsesTargetCurrency = isStoreAlreadyInTargetCurrency();
+    if (storeUsesTargetCurrency) return;
     fetchRates()
       .then(function (got) {
         if (got) {
