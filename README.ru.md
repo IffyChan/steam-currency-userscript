@@ -6,32 +6,23 @@
 
 **Переводит цены в магазине и сообществе Steam между двумя валютами. Пара по умолчанию: ₴ → руб.**
 
-[![Установить скрипт](https://img.shields.io/badge/Install-Tampermonkey%20%2F%20Violentmonkey-brightgreen?style=for-the-badge)](https://raw.githubusercontent.com/IffyChan/steam-currency-userscript/main/steam-currency-converter.user.js)
+[![Установить скрипт](https://img.shields.io/badge/Install-Tampermonkey%20%2F%20Violentmonkey%20%2F%20ScriptCat-brightgreen?style=for-the-badge)](https://raw.githubusercontent.com/IffyChan/steam-currency-userscript/main/steam-currency-converter.user.js)
 
 ---
 
 ## Возможности
 
-- **Чип на странице**: валюта «из» / «в», комиссия %, ручной курс. Настройки лежат в `localStorage` на странице Steam и не сбрасываются после перезагрузки.
-- **По умолчанию UAH → RUB**: другую пару можно выбрать в чипе.
-- **Живой курс** с open.er-api, запасной источник — frankfurter. В обычном браузере скрипт ходит через `GM_xmlhttpRequest` / `fetch`.
-- **Клиент Steam (Millennium)**: Lua-бэкенд качает курс вне CSP страницы магазина — сам магазин эти API не пускает.
-- **Подписи чипа** на английском или русском, по языку страницы Steam.
+- **Без оверлея**: на странице магазина ничего не рисуется. Выключатель скрипта в ScriptCat включает и выключает конвертацию. Пара валют, комиссия % и ручной курс — в настройках скрипта ScriptCat (шестерёнка), не через prompt.
+- **По умолчанию UAH → RUB**. Переписываются только цены в валюте **Из** (₴, если Из = UAH). Родные цены `руб.` не трогаются.
+- **Живой курс** с open.er-api, запасной источник — frankfurter, через `GM_xmlhttpRequest`.
+- **Чужие аддоны не трогает**: региональные цены Augmented Steam, SteamDB и ITAD не переписываются.
 
 ## Установка
 
-1. Установите [Tampermonkey](https://www.tampermonkey.net/) или [Violentmonkey](https://violentmonkey.github.io/).
+1. Установите [ScriptCat](https://scriptcat.org/), [Tampermonkey](https://www.tampermonkey.net/) или [Violentmonkey](https://violentmonkey.github.io/). В клиенте Steam это тот же путь, что у [steam-guide-exporter](https://github.com/IffyChan/steam-guide-exporter): ScriptCat внутри Extendium.
 2. Нажмите кнопку **Install Userscript** выше (или откройте [steam-currency-converter.user.js](https://raw.githubusercontent.com/IffyChan/steam-currency-userscript/main/steam-currency-converter.user.js)).
 3. Откройте [store.steampowered.com](https://store.steampowered.com/) или [steamcommunity.com](https://steamcommunity.com/).
-4. Чип **Валюта** — в правом нижнем углу.
-
-## Millennium (Steam Homebrew)
-
-Страницы магазина и сообщества режут скрипты темы с `millennium.host` и `fetch` к курсовым API. В репозитории есть плагин: тот же userscript как webkit preload и курс через Lua `http.get`.
-
-1. Скопируйте папку `millennium` в каталог плагинов Millennium.
-2. Скопируйте `steam-currency-converter.user.js` в `millennium/webkit/steam-currency-converter.user.js` (в этом репозитории файл уже лежит там).
-3. Включите **Steam Currency Converter** в Millennium и перезапустите Steam.
+4. Сменить пару валют: ScriptCat → этот скрипт → настройки (или пункт **Settings** в меню скрипта).
 
 ## Разработка и тесты
 

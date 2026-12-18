@@ -6,32 +6,23 @@
 
 **Convert Steam store and community prices between two currencies. Default pair: UAH → RUB.**
 
-[![Install Userscript](https://img.shields.io/badge/Install-Tampermonkey%20%2F%20Violentmonkey-brightgreen?style=for-the-badge)](https://raw.githubusercontent.com/IffyChan/steam-currency-userscript/main/steam-currency-converter.user.js)
+[![Install Userscript](https://img.shields.io/badge/Install-Tampermonkey%20%2F%20Violentmonkey%20%2F%20ScriptCat-brightgreen?style=for-the-badge)](https://raw.githubusercontent.com/IffyChan/steam-currency-userscript/main/steam-currency-converter.user.js)
 
 ---
 
 ## Features
 
-- **On-page chip**: from/to currencies, optional fee %, optional manual rate. Settings stay in `localStorage` on the Steam page, so they survive reloads.
-- **UAH → RUB by default**: change the pair in the chip if your store is in another currency.
-- **Live rates** from open.er-api, with frankfurter as fallback. In a normal browser the script uses `GM_xmlhttpRequest` / `fetch`.
-- **Steam client (Millennium)**: a Lua backend fetches rates outside the store page CSP, which blocks those APIs.
-- **English / Russian chip labels** follow the Steam page language.
+- **No overlay**: nothing is drawn on the store page. The ScriptCat script switch turns conversion on or off. From/to, fee %, and optional manual rate are ScriptCat script settings (gear), not popup prompts.
+- **UAH → RUB by default**. Only prices in the **From** currency are rewritten (₴ when From is UAH). Native `руб.` store prices are left alone.
+- **Live rates** from open.er-api, with frankfurter as fallback, via `GM_xmlhttpRequest`.
+- **Leaves other Steam addons alone**: Augmented Steam regional prices, SteamDB, and ITAD nodes are not rewritten.
 
 ## Installation
 
-1. Install [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
+1. Install [ScriptCat](https://scriptcat.org/), [Tampermonkey](https://www.tampermonkey.net/), or [Violentmonkey](https://violentmonkey.github.io/). In the Steam client this is the same path as [steam-guide-exporter](https://github.com/IffyChan/steam-guide-exporter): ScriptCat inside Extendium.
 2. Click the **Install Userscript** button above (or open [steam-currency-converter.user.js](https://raw.githubusercontent.com/IffyChan/steam-currency-userscript/main/steam-currency-converter.user.js) directly).
 3. Open [store.steampowered.com](https://store.steampowered.com/) or [steamcommunity.com](https://steamcommunity.com/).
-4. Use the **Currency** chip in the bottom-right corner.
-
-## Millennium (Steam Homebrew)
-
-Steam store/community pages refuse theme scripts from `millennium.host` and refuse `fetch` to exchange-rate hosts. This repo includes a plugin that injects the same userscript as a webkit preload and loads rates from Lua `http.get`.
-
-1. Copy the `millennium` folder into your Millennium plugins directory.
-2. Copy `steam-currency-converter.user.js` to `millennium/webkit/steam-currency-converter.user.js` (already done in this repo).
-3. Enable **Steam Currency Converter** in Millennium and restart Steam.
+4. To change the pair, open ScriptCat → this script → settings (or **Settings** in the script menu).
 
 ## Development & Testing
 

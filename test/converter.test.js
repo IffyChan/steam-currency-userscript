@@ -33,7 +33,7 @@ test('convertAmount prefers manual rate', () => {
 });
 
 test('formatMoney RUB uses suffix and comma decimal', () => {
-  assert.equal(formatMoney(214.29, 'RUB'), '214,29 pуб.');
+  assert.equal(formatMoney(214.29, 'RUB'), '214,29 руб.');
 });
 
 test('formatMoney UAH puts hryvnia on the right', () => {
@@ -43,7 +43,12 @@ test('formatMoney UAH puts hryvnia on the right', () => {
 test('rewritePriceText converts a UAH store snippet', () => {
   const rates = { USD: 1, UAH: 40, RUB: 80 };
   const out = rewritePriceText('Starting at: 100,00₴', 'UAH', 'RUB', rates, 0, '');
-  assert.equal(out, 'Starting at: 200,00 pуб.');
+  assert.equal(out, 'Starting at: 200,00 руб.');
+});
+
+test('rewritePriceText leaves native RUB alone when converting from UAH', () => {
+  const rates = { USD: 1, UAH: 40, RUB: 80 };
+  assert.equal(rewritePriceText('1 193,74 руб.', 'UAH', 'RUB', rates, 0, ''), null);
 });
 
 test('pairRate is 2 RUB per UAH on 40/80 USD rates', () => {
