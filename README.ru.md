@@ -12,7 +12,7 @@
 
 ## Возможности
 
-- **Без оверлея**: на странице магазина ничего не рисуется. Выключатель скрипта в ScriptCat включает и выключает конвертацию. Пара валют, комиссия % и ручной курс — в настройках скрипта ScriptCat (шестерёнка), не через prompt.
+- **Без оверлея**: на странице ничего нет, пока не открыть **Settings** в меню скрипта. Один и тот же диалог в Tampermonkey, Violentmonkey и ScriptCat. В ScriptCat пара также есть в конфиге скрипта (те же ключи `converter.*`).
 - **По умолчанию UAH → RUB**. Переписываются только цены в валюте **Из** (₴, если Из = UAH). Родные цены `руб.` не трогаются.
 - **Живой курс** с open.er-api, запасной источник — frankfurter, через `GM_xmlhttpRequest`.
 - **Чужие аддоны не трогает**: региональные цены Augmented Steam, SteamDB и ITAD не переписываются.
@@ -22,7 +22,7 @@
 1. Установите [ScriptCat](https://scriptcat.org/), [Tampermonkey](https://www.tampermonkey.net/) или [Violentmonkey](https://violentmonkey.github.io/). В клиенте Steam это тот же путь, что у [steam-guide-exporter](https://github.com/IffyChan/steam-guide-exporter): ScriptCat внутри Extendium.
 2. Нажмите кнопку **Install Userscript** выше (или откройте [steam-currency-converter.user.js](https://raw.githubusercontent.com/IffyChan/steam-currency-userscript/main/steam-currency-converter.user.js)).
 3. Откройте [store.steampowered.com](https://store.steampowered.com/) или [steamcommunity.com](https://steamcommunity.com/).
-4. Сменить пару валют: ScriptCat → этот скрипт → настройки (или пункт **Settings** в меню скрипта).
+4. Сменить пару валют: меню скрипта → **Settings**.
 
 ## Разработка и тесты
 

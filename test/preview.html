@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Steam Currency Converter preview</title>
+    <style>
+      body {
+        font: 16px/1.5 Arial, sans-serif;
+        background: #1b2838;
+        color: #c7d5e0;
+        padding: 24px;
+      }
+      button {
+        margin-top: 12px;
+        padding: 6px 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <p id="uah">Starting at: 100,00₴</p>
+    <p id="uah2">499,00₴</p>
+    <p id="rub">1 193,74 руб.</p>
+    <div class="es_regional_container">AS regional: 50,00₴</div>
+    <button type="button" id="open-settings">Settings</button>
+    <script src="../steam-currency-converter.user.js"></script>
+    <script>
+      document.getElementById('open-settings').onclick = function () {
+        window.SCC_openSettings();
+      };
+    </script>
+  </body>
+</html>

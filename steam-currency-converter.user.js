@@ -2,9 +2,9 @@
 // @name         Steam Currency Converter
 // @name:ru      Конвертер валют Steam
 // @namespace    https://github.com/IffyChan/steam-currency-userscript
-// @version      1.2.0
-// @description  Convert Steam store and community prices between two currencies (default UAH → RUB). Configure the pair in ScriptCat script settings.
-// @description:ru Переводит цены в магазине и сообществе Steam между двумя валютами (по умолчанию ₴ → руб.). Пара настраивается в настройках скрипта ScriptCat.
+// @version      1.3.0
+// @description  Convert Steam store and community prices between two currencies (default UAH → RUB). Open Settings from the userscript menu (Tampermonkey, Violentmonkey, ScriptCat).
+// @description:ru Переводит цены в магазине и сообществе Steam между двумя валютами (по умолчанию ₴ → руб.). Настройки — в меню скрипта (Tampermonkey, Violentmonkey, ScriptCat).
 // @author       IffyChan
 // @homepageURL  https://github.com/IffyChan/steam-currency-userscript
 // @supportURL   https://github.com/IffyChan/steam-currency-userscript/issues
@@ -118,7 +118,14 @@ converter:
 
   function gmGet(key, fallback) {
     try {
-      if (typeof GM_getValue === 'function') return GM_getValue(key, fallback);
+      if (typeof GM_getValue === 'function') {
+        const v = GM_getValue(key, undefined);
+        if (v !== undefined) return v;
+      }
+    } catch (_e) {}
+    try {
+      const raw = root.localStorage && root.localStorage.getItem('scc:' + key);
+      if (raw != null) return JSON.parse(raw);
     } catch (_e) {}
     return fallback;
   }
@@ -126,6 +133,9 @@ converter:
   function gmSet(key, value) {
     try {
       if (typeof GM_setValue === 'function') GM_setValue(key, value);
+    } catch (_e) {}
+    try {
+      root.localStorage.setItem('scc:' + key, JSON.stringify(value));
     } catch (_e) {}
   }
 
@@ -136,6 +146,13 @@ converter:
       tax: Number(gmGet('converter.tax', DEFAULT_SETTINGS.tax)) || 0,
       manualRate: String(gmGet('converter.manualRate', DEFAULT_SETTINGS.manualRate) || ''),
     };
+  }
+
+  function saveSettings(next) {
+    gmSet('converter.from', next.from);
+    gmSet('converter.to', next.to);
+    gmSet('converter.tax', next.tax);
+    gmSet('converter.manualRate', next.manualRate);
   }
 
   function loadCachedRates() {
@@ -391,13 +408,68 @@ converter:
     });
   }
 
-  function registerMenu() {
-    if (typeof GM_registerMenuCommand !== 'function') return;
-    if (typeof CAT_userConfig === 'function') {
-      GM_registerMenuCommand('Settings', function () {
-        CAT_userConfig();
-      });
+  function openSettings() {
+    if (root.document.getElementById('scc-settings')) {
+      root.document.getElementById('scc-settings').style.display = 'flex';
+      return;
     }
+    const codes = Object.keys(CURRENCIES);
+    const wrap = root.document.createElement('div');
+    wrap.id = 'scc-settings';
+    wrap.innerHTML =
+      '<style>' +
+      '#scc-settings{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font:13px/1.4 Arial,Helvetica,sans-serif}' +
+      '#scc-settings .scc-panel{width:280px;background:#171a21;color:#c7d5e0;border:1px solid #4c6c8c;padding:14px 16px}' +
+      '#scc-settings h2{margin:0 0 10px;font-size:14px;color:#66c0f4;font-weight:700}' +
+      '#scc-settings label{display:block;margin:8px 0 3px;color:#8f98a0}' +
+      '#scc-settings select,#scc-settings input{width:100%;box-sizing:border-box;background:#0e1419;color:#c7d5e0;border:1px solid #2a475e;padding:5px}' +
+      '#scc-settings .scc-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}' +
+      '#scc-settings button{background:#2a475e;color:#c7d5e0;border:0;padding:6px 10px;cursor:pointer}' +
+      '#scc-settings button.scc-save{background:#66c0f4;color:#171a21}' +
+      '</style>' +
+      '<div class="scc-panel" role="dialog" aria-label="Currency settings">' +
+      '<h2>Currency</h2>' +
+      '<label>From</label><select id="scc-from"></select>' +
+      '<label>To</label><select id="scc-to"></select>' +
+      '<label>Fee %</label><input id="scc-tax" type="number" min="0" max="100" step="0.1">' +
+      '<label>Manual rate (1 From = ? To)</label><input id="scc-rate" type="text" placeholder="empty = live rate">' +
+      '<div class="scc-actions"><button type="button" id="scc-cancel">Close</button><button type="button" class="scc-save" id="scc-save">Save</button></div>' +
+      '</div>';
+    root.document.body.appendChild(wrap);
+    const fromSel = wrap.querySelector('#scc-from');
+    const toSel = wrap.querySelector('#scc-to');
+    codes.forEach(function (code) {
+      fromSel.appendChild(new Option(code, code));
+      toSel.appendChild(new Option(code, code));
+    });
+    const current = loadSettings();
+    fromSel.value = current.from;
+    toSel.value = current.to;
+    wrap.querySelector('#scc-tax').value = current.tax;
+    wrap.querySelector('#scc-rate').value = current.manualRate;
+    wrap.querySelector('#scc-cancel').addEventListener('click', function () {
+      wrap.remove();
+    });
+    wrap.addEventListener('click', function (e) {
+      if (e.target === wrap) wrap.remove();
+    });
+    wrap.querySelector('#scc-save').addEventListener('click', function () {
+      saveSettings({
+        from: fromSel.value,
+        to: toSel.value,
+        tax: Number(wrap.querySelector('#scc-tax').value) || 0,
+        manualRate: String(wrap.querySelector('#scc-rate').value || '').trim(),
+      });
+      wrap.remove();
+      root.location.reload();
+    });
+  }
+
+  function registerMenu() {
+    if (typeof GM_registerMenuCommand === 'function') {
+      GM_registerMenuCommand('Settings', openSettings);
+    }
+    root.SCC_openSettings = openSettings;
     if (typeof GM_addValueChangeListener === 'function') {
       ['converter.from', 'converter.to', 'converter.tax', 'converter.manualRate'].forEach(
         function (key) {
